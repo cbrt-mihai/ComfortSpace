@@ -1,7 +1,7 @@
 import cors from "cors";
 import express from "express";
 import path from "node:path";
-import { cbzExists, getCbzPage } from "./cbz.js";
+import { archiveExists, getArchivePage } from "./archive.js";
 import { readSeriesMetadataFile, writeSeriesMetadata } from "./metadata.js";
 import { DATA_DIR, ROOT_DIR } from "./paths.js";
 import { getVolumeProgress, saveProgress } from "./progress.js";
@@ -120,14 +120,14 @@ app.get("/api/series/:slug/volumes/:num/pages/:page", async (req, res) => {
     return;
   }
 
-  const cbzPath = path.join(ROOT_DIR, series.path, volume.filename);
-  if (!cbzExists(cbzPath)) {
-    res.status(404).json({ error: "CBZ file not found" });
+  const archivePath = path.join(ROOT_DIR, series.path, volume.filename);
+  if (!archiveExists(archivePath)) {
+    res.status(404).json({ error: "Volume file not found" });
     return;
   }
 
   try {
-    const result = await getCbzPage(cbzPath, pageNum);
+    const result = await getArchivePage(archivePath, pageNum);
     if (!result) {
       res.status(404).json({ error: "Page not found" });
       return;

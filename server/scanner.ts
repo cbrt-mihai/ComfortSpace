@@ -1,6 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { listCbzPages } from "./cbz.js";
+import {
+  invalidateArchiveCache,
+  isVolumeArchive,
+  listArchivePages,
+} from "./archive.js";
 import { CACHE_DIR, DATA_DIR, LIBRARY_PATH } from "./paths.js";
 import type {
   Chapter,
@@ -88,23 +92,24 @@ async function scanSeries(seriesDir: string): Promise<Series | null> {
   const slug = path.basename(seriesDir);
   const metadata = await readSeriesMetadata(seriesDir);
   const entries = await fs.readdir(seriesDir);
-  const cbzFiles = entries
-    .filter((f) => f.toLowerCase().endsWith(".cbz"))
+  const archiveFiles = entries
+    .filter((f) => isVolumeArchive(f))
     .sort((a, b) => {
       const na = parseVolumeNumber(a) ?? 0;
       const nb = parseVolumeNumber(b) ?? 0;
       return na - nb;
     });
 
-  if (cbzFiles.length === 0) return null;
+  if (archiveFiles.length === 0) return null;
 
   const volumes: Volume[] = [];
-  for (const filename of cbzFiles) {
+  for (const filename of archiveFiles) {
     const volNum = parseVolumeNumber(filename);
     if (volNum === null) continue;
 
-    const cbzPath = path.join(seriesDir, filename);
-    const pages = await listCbzPages(cbzPath);
+    const archivePath = path.join(seriesDir, filename);
+    invalidateArchiveCache(archivePath);
+    const pages = await listArchivePages(archivePath);
     volumes.push({
       number: volNum,
       filename,

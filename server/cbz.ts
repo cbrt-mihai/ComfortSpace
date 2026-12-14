@@ -167,3 +167,19 @@ function contentTypeForPage(pageNumber: number, cbzPath: string): string {
 export function cbzExists(cbzPath: string): boolean {
   return fs.existsSync(cbzPath);
 }
+
+/**
+ * Evicts any cached page manifest and decoded page buffers for a given CBZ.
+ * Must be called whenever a volume is (re)scanned, since the manifest and
+ * page caches are otherwise never invalidated and will keep serving stale
+ * page ordering/content after the underlying file or parsing logic changes.
+ */
+export function invalidateCbzCache(cbzPath: string): void {
+  manifestCache.delete(cbzPath);
+  const prefix = `${cbzPath}:`;
+  for (const key of [...pageCache.keys()]) {
+    if (key.startsWith(prefix)) {
+      pageCache.delete(key);
+    }
+  }
+}

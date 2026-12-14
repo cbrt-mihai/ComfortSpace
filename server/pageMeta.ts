@@ -21,7 +21,9 @@ function stripVolumeTokens(name: string): string {
 }
 
 export function parsePageMeta(filename: string): PageMeta {
-  const explicitChapter = filename.match(/(?:^|[^a-zA-Z])c(\d+)/i);
+  const explicitChapter =
+    filename.match(/(?:^|[/\\])chapter[\s._-]*0*(\d+)\b/i) ??
+    filename.match(/(?:^|[^a-zA-Z])c(\d+)/i);
   const explicitPage = filename.match(
     /(?:^|[^a-zA-Z])p(\d+)(?:-p?\d+)?([a-z])?/i
   );
